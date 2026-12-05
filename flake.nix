@@ -1,5 +1,5 @@
 {
-  description = "audio2text: speech-to-text with mlx-whisper on Apple Silicon";
+  description = "echoscribe: speech-to-text with mlx-whisper on Apple Silicon";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";

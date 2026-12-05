@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-A small CLI (`audio2text`) that transcribes audio files with `mlx-whisper` on the Apple Silicon GPU. The whole tool is `src/audio2text/cli.py`: argparse → `mlx_whisper.transcribe(...)` → print or write `result["text"]`. Only `aarch64-darwin` is supported (MLX requires Metal).
+A small CLI (`echoscribe`) that transcribes audio files with `mlx-whisper` on the Apple Silicon GPU. The whole tool is `src/echoscribe/cli.py`: argparse → `mlx_whisper.transcribe(...)` → print or write `result["text"]`. Only `aarch64-darwin` is supported (MLX requires Metal).
 
 ## Environment: Nix + direnv + uv
 
@@ -23,9 +23,9 @@ Flakes only see git-tracked files: `git add` new files before Nix evaluation can
 ```sh
 uv sync                     # install/update Python deps after editing pyproject.toml
 direnv reload               # re-activate after creating .venv or changing flake.nix
-audio2text <file> [-m MODEL] [-l LANG] [-o OUT]
+echoscribe <file> [-m MODEL] [-l LANG] [-o OUT]
 uv add <pkg>                # add a dependency (updates pyproject.toml and uv.lock)
-nix develop                 # dev shell without direnv; then use `uv run audio2text ...`
+nix develop                 # dev shell without direnv; then use `uv run echoscribe ...`
 ```
 
 There are no tests or linters configured yet.

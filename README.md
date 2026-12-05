@@ -1,4 +1,4 @@
-# audio2text
+# echoscribe
 
 Transcribe audio to text on Apple Silicon using [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper).
 Runs Whisper locally on the GPU via MLX — no audio leaves your machine.
@@ -14,7 +14,8 @@ The Nix dev shell provides Python 3.12, [uv](https://docs.astral.sh/uv/) and ffm
 ## Setup
 
 ```sh
-cd audio2text
+git clone https://github.com/temikfart/echoscribe
+cd echoscribe
 direnv allow   # loads the Nix dev shell
 uv sync        # creates .venv and installs mlx-whisper (downloads ~120 MB of PyTorch the first time)
 ```
@@ -22,12 +23,12 @@ uv sync        # creates .venv and installs mlx-whisper (downloads ~120 MB of Py
 After `uv sync`, re-enter the directory (or run `direnv reload`) so the venv is activated.
 From then on, `cd`-ing into the project activates everything automatically.
 
-Without direnv, use `nix develop` and then `uv run audio2text ...`.
+Without direnv, use `nix develop` and then `uv run echoscribe ...`.
 
 ## Usage
 
 ```sh
-audio2text <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT]
+echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT]
 ```
 
 | Option | Description | Default |
@@ -41,13 +42,13 @@ audio2text <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT]
 
 ```sh
 # Print the transcript
-audio2text recording.m4a
+echoscribe recording.m4a
 
 # Force the language and save to a file
-audio2text interview.mp3 -l ru -o interview.txt
+echoscribe interview.mp3 -l ru -o interview.txt
 
 # Use a smaller, faster model
-audio2text memo.wav -m mlx-community/whisper-small-mlx
+echoscribe memo.wav -m mlx-community/whisper-small-mlx
 ```
 
 The model is downloaded from Hugging Face on first use and cached in `~/.cache/huggingface`.
@@ -67,5 +68,9 @@ Any model from the [mlx-community Whisper models](https://huggingface.co/mlx-com
 ## Development
 
 - Python dependencies live in `pyproject.toml`; run `uv sync` after changing it.
-- The CLI is in `src/audio2text/cli.py`.
+- The CLI is in `src/echoscribe/cli.py`.
 - Flakes only see git-tracked files — `git add` new files before Nix can use them.
+
+## License
+
+[MIT](LICENSE) © 2026 Artyom Fartygin

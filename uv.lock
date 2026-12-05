@@ -16,7 +16,7 @@ wheels = [
 ]
 
 [[package]]
-name = "audio2text"
+name = "echoscribe"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
