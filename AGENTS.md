@@ -26,8 +26,13 @@ direnv reload               # re-activate after creating .venv or changing flake
 echoscribe <file> [-m MODEL] [-l LANG] [-o OUT]
 uv add <pkg>                # add a dependency (updates pyproject.toml and uv.lock)
 nix develop                 # dev shell without direnv; then use `uv run echoscribe ...`
+ruff check . && ruff format --check .   # lint (config in pyproject.toml, line length 120)
+pytest                      # tests; a single one: pytest tests/test_cli.py::test_parser_defaults
+uv build                    # wheel + sdist into dist/
 ```
 
-There are no tests or linters configured yet.
+Tests stub out `mlx_whisper` via `sys.modules`, so they need no GPU or model download. Keep the `import mlx_whisper` inside `main()` for that reason.
+
+CI (`.github/workflows/ci.yml`) runs lint, tests and build on macOS arm64 for every push. Pushing a tag `vX.Y.Z` publishes a GitHub release, but only if the tag is on `main` and matches `version` in `pyproject.toml`.
 
 The default model is `mlx-community/whisper-large-v3-turbo` (~1.6 GB, downloaded from Hugging Face on first run into `~/.cache/huggingface`). For quick manual checks, use `-m mlx-community/whisper-tiny-mlx`.

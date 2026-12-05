@@ -3,7 +3,20 @@
 Transcribe audio to text on Apple Silicon using [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper).
 Runs Whisper locally on the GPU via MLX — no audio leaves your machine.
 
-## Requirements
+## Install
+
+Requires a Mac with Apple Silicon, [uv](https://docs.astral.sh/uv/) and ffmpeg.
+Each [GitHub release](https://github.com/temikfart/echoscribe/releases) has a wheel to install as a uv tool:
+
+```sh
+brew install uv ffmpeg
+uv tool install https://github.com/temikfart/echoscribe/releases/download/vX.Y.Z/echoscribe-X.Y.Z-py3-none-any.whl
+```
+
+This puts `echoscribe` on your `PATH` in its own isolated environment. The exact command is in each release's notes.
+Upgrade by running `uv tool install --force` with the newer wheel URL; remove with `uv tool uninstall echoscribe`.
+
+## Development requirements
 
 - Mac with Apple Silicon (`aarch64-darwin`)
 - [Nix](https://nixos.org/download) with flakes enabled
@@ -28,7 +41,7 @@ Without direnv, use `nix develop` and then `uv run echoscribe ...`.
 ## Usage
 
 ```sh
-echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT]
+echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT] [-v]
 ```
 
 | Option | Description | Default |
@@ -37,6 +50,7 @@ echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT]
 | `-m`, `--model` | Hugging Face repo of an MLX Whisper model | `mlx-community/whisper-large-v3-turbo` |
 | `-l`, `--language` | Language code (`en`, `ru`, `de`, ...); auto-detected if omitted | auto |
 | `-o`, `--output` | Write the transcript to this file instead of stdout | stdout |
+| `-v`, `--verbose` | Print segments with timestamps as they are transcribed | off |
 
 ### Examples
 
@@ -68,8 +82,21 @@ Any model from the [mlx-community Whisper models](https://huggingface.co/mlx-com
 ## Development
 
 - Python dependencies live in `pyproject.toml`; run `uv sync` after changing it.
-- The CLI is in `src/echoscribe/cli.py`.
+- The CLI is in `src/echoscribe/cli.py`, tests are in `tests/`.
+- Lint, format and test: `ruff check . && ruff format --check . && pytest`.
 - Flakes only see git-tracked files — `git add` new files before Nix can use them.
+
+### CI and releases
+
+`.github/workflows/ci.yml` lints, tests and builds on every branch push and pull request.
+To release, bump `version` in `pyproject.toml`, merge to `main`, then tag that commit and push the tag:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The tag must be on `main` and match the package version. The workflow then creates a GitHub release named after the tag,
+with the wheel and sdist attached, install instructions, the commits since the previous tag and GitHub's generated changelog.
 
 ## License
 

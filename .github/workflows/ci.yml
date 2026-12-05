@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint & test
+    # MLX ships wheels only for Apple Silicon macOS, so CI runs on an arm64 macOS runner.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest -v
+
+  build:
+    name: Build
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Build wheel and sdist
+        run: uv build
+
+      - name: Smoke-test the wheel
+        run: uvx --from dist/*.whl echoscribe --help
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history and tags: needed for the main-branch check and the changelog
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Check the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG ($GITHUB_SHA) is not on the main branch; refusing to publish."
+            exit 1
+          fi
+
+      - name: Check the tag matches the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match pyproject.toml version $version (expected v$version)."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Write release notes
+        run: |
+          wheel="$(basename dist/*.whl)"
+          url="https://github.com/$GH_REPO/releases/download/$TAG/$wheel"
+          prev="$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null || true)"
+          range="${prev:+$prev..}$TAG"
+          {
+            echo "## Install"
+            echo
+            echo "Requires an Apple Silicon Mac, [uv](https://docs.astral.sh/uv/) and ffmpeg:"
+            echo
+            echo '```sh'
+            echo "brew install uv ffmpeg"
+            echo "uv tool install $url"
+            echo '```'
+            echo
+            echo "Upgrade an existing install by adding \`--force\` to \`uv tool install\`."
+            echo
+            echo "## Commits${prev:+ since $prev}"
+            echo
+            git log --no-merges --pretty='- %s (%h)' "$range"
+            echo
+          } > notes.md
+          cat notes.md
+
+      - name: Create GitHub release
+        # --generate-notes appends GitHub's changelog (merged PRs, new contributors, full diff link).
+        run: |
+          gh release create "$TAG" dist/* \
+            --verify-tag \
+            --title "$TAG" \
+            --notes-file notes.md \
+            --generate-notes
