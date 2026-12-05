@@ -41,7 +41,7 @@ Without direnv, use `nix develop` and then `uv run echoscribe ...`.
 ## Usage
 
 ```sh
-echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT] [-v]
+echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT] [-v] [-V]
 ```
 
 | Option | Description | Default |
@@ -51,6 +51,7 @@ echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT] [-v]
 | `-l`, `--language` | Language code (`en`, `ru`, `de`, ...); auto-detected if omitted | auto |
 | `-o`, `--output` | Write the transcript to this file instead of stdout | stdout |
 | `-v`, `--verbose` | Print segments with timestamps as they are transcribed | off |
+| `-V`, `--version` | Print the installed version and exit | — |
 
 ### Examples
 

@@ -1,5 +1,6 @@
 import sys
 import types
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -49,3 +50,11 @@ def test_main_writes_output_file(fake_whisper, tmp_path, capsys):
     main(["lecture.mp4", "-o", str(out_file)])
     assert out_file.read_text() == "hello world\n"
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("flag", ["--version", "-V"])
+def test_version(flag, capsys):
+    with pytest.raises(SystemExit) as exc:
+        build_parser().parse_args([flag])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == f"echoscribe {version('echoscribe')}\n"

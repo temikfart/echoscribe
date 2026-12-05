@@ -1,6 +1,7 @@
 import argparse
 import sys
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 DEFAULT_MODEL = "mlx-community/whisper-large-v3-turbo"
@@ -15,6 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="print segments with timestamps as they are transcribed"
     )
+    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {version('echoscribe')}")
     return parser
 
 
