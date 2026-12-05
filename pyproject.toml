@@ -1,6 +1,6 @@
 [project]
 name = "echoscribe"
-version = "0.2.0"
+version = "0.3.0"
 description = "Transcribe audio to text with mlx-whisper"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
