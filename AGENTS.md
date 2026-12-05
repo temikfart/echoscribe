@@ -33,6 +33,6 @@ uv build                    # wheel + sdist into dist/
 
 Tests stub out `mlx_whisper` via `sys.modules`, so they need no GPU or model download. Keep the `import mlx_whisper` inside `main()` for that reason.
 
-CI (`.github/workflows/ci.yml`) runs lint, tests and build on macOS arm64 for every push. Pushing a tag `vX.Y.Z` publishes a GitHub release, but only if the tag is on `main` and matches `version` in `pyproject.toml`.
+CI (`.github/workflows/ci.yml`) runs lint, tests and build on macOS arm64 for every push. Pushing a tag `X.Y.Z` (no `v` prefix) publishes a GitHub release, but only if the tag is on `main` and matches `version` in `pyproject.toml`.
 
 The default model is `mlx-community/whisper-large-v3-turbo` (~1.6 GB, downloaded from Hugging Face on first run into `~/.cache/huggingface`). For quick manual checks, use `-m mlx-community/whisper-tiny-mlx`.

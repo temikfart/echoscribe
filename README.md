@@ -10,7 +10,7 @@ Each [GitHub release](https://github.com/temikfart/echoscribe/releases) has a wh
 
 ```sh
 brew install uv ffmpeg
-uv tool install https://github.com/temikfart/echoscribe/releases/download/vX.Y.Z/echoscribe-X.Y.Z-py3-none-any.whl
+uv tool install https://github.com/temikfart/echoscribe/releases/download/X.Y.Z/echoscribe-X.Y.Z-py3-none-any.whl
 ```
 
 This puts `echoscribe` on your `PATH` in its own isolated environment. The exact command is in each release's notes.
@@ -92,7 +92,7 @@ Any model from the [mlx-community Whisper models](https://huggingface.co/mlx-com
 To release, bump `version` in `pyproject.toml`, merge to `main`, then tag that commit and push the tag:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag 0.2.0 && git push origin 0.2.0
 ```
 
 The tag must be on `main` and match the package version. The workflow then creates a GitHub release named after the tag,
