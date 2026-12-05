@@ -47,7 +47,7 @@ echoscribe <audio-file> [-m MODEL] [-l LANGUAGE] [-o OUTPUT] [-v] [-V]
 | Option | Description | Default |
 | --- | --- | --- |
 | `audio` | Path to an audio file — any format ffmpeg can read (mp3, m4a, wav, ogg, mp4, ...) | — |
-| `-m`, `--model` | Hugging Face repo of an MLX Whisper model | `mlx-community/whisper-large-v3-turbo` |
+| `-m`, `--model` | MLX Whisper model: a Hugging Face repo (`owner/name`), a bare name (assumed to be in `mlx-community/`) or a local folder | `mlx-community/whisper-large-v3-turbo` |
 | `-l`, `--language` | Language code (`en`, `ru`, `de`, ...); auto-detected if omitted | auto |
 | `-o`, `--output` | Write the transcript to this file instead of stdout | stdout |
 | `-v`, `--verbose` | Print segments with timestamps as they are transcribed | off |
@@ -66,12 +66,13 @@ echoscribe interview.mp3 -l ru -o interview.txt
 echoscribe memo.wav -m mlx-community/whisper-small-mlx
 ```
 
-The model is downloaded from Hugging Face on first use and cached in `~/.cache/huggingface`.
+The model is downloaded from Hugging Face on first use and cached in `~/.cache/huggingface`; later runs work offline.
+Downloads work without an account, but setting `HF_TOKEN` to a [Hugging Face token](https://huggingface.co/settings/tokens) makes them faster.
 The default `large-v3-turbo` model is ~1.6 GB.
 
 ### Models
 
-Any model from the [mlx-community Whisper models](https://huggingface.co/mlx-community?search_models=whisper) works. Common choices:
+Any model from the [mlx-community Whisper models](https://huggingface.co/mlx-community?search_models=whisper) works, with or without the `mlx-community/` prefix (`-m whisper-large-v3-mlx`). Common choices:
 
 | Model | Notes |
 | --- | --- |
